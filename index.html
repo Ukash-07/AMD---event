@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidyaAI – Learn Anything, Your Way</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #f7a26a;
+    --accent3: #6af7c8;
+    --text: #e8e8f0;
+    --text2: #9999b8;
+    --text3: #5555770;
+    --red: #f76a6a;
+    --green: #6af7a0;
+    --yellow: #f7e06a;
+    --glow: rgba(124, 106, 247, 0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background mesh */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(124,106,247,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(106,247,200,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 60% 30%, rgba(247,162,106,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--text);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .logo-dot { color: var(--accent); }
+  .logo-badge {
+    font-size: 0.6rem; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color: #000; padding: 2px 7px; border-radius: 20px;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .header-right { display: flex; align-items: center; gap: 1rem; }
+  .lang-select {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 12px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer;
+    outline: none;
+  }
+  .lang-select:focus { border-color: var(--accent); }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex; gap: 0; background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem; position: relative; z-index: 1;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 14px 20px; cursor: pointer; font-size: 0.88rem;
+    color: var(--text2); border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ===== MAIN LAYOUT ===== */
+  .app-container {
+    max-width: 1100px; margin: 0 auto;
+    padding: 2rem 2rem; position: relative; z-index: 1;
+  }
+
+  /* ===== SEARCH BAR ===== */
+  .search-section {
+    margin-bottom: 2rem;
+  }
+  .search-label {
+    font-family: 'Syne', sans-serif; font-size: 0.75rem;
+    font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text2); margin-bottom: 0.6rem;
+  }
+  .search-row {
+    display: flex; gap: 0.75rem; align-items: stretch;
+  }
+  .search-input-wrap {
+    flex: 1; position: relative;
+  }
+  .search-input {
+    width: 100%; padding: 16px 20px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    outline: none; transition: all 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .search-input::placeholder { color: var(--text2); }
+  .level-select {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 0 16px; border-radius: 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    cursor: pointer; outline: none; min-width: 140px;
+    transition: border-color 0.2s;
+  }
+  .level-select:focus { border-color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9b8bff);
+    color: white; border: none; padding: 0 28px;
+    border-radius: 14px; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Quick topics */
+  .quick-topics {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem;
+  }
+  .quick-chip {
+    padding: 5px 14px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 0.8rem; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .quick-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--glow); }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* Analogy card */
+  .analogy-card {
+    background: linear-gradient(135deg, rgba(247,162,106,0.08), rgba(124,106,247,0.06));
+    border-color: rgba(247,162,106,0.25);
+  }
+  .analogy-text {
+    font-size: 1.05rem; line-height: 1.7; color: var(--text);
+    font-style: italic;
+  }
+
+  /* Explanation */
+  .explanation-content { line-height: 1.8; font-size: 0.95rem; }
+  .explanation-content h1,.explanation-content h2,.explanation-content h3 {
+    font-family: 'Syne', sans-serif; margin: 1rem 0 0.5rem;
+    color: var(--text);
+  }
+  .explanation-content h2 { font-size: 1.05rem; color: var(--accent); }
+  .explanation-content h3 { font-size: 0.95rem; color: var(--accent3); }
+  .explanation-content p { margin-bottom: 0.75rem; color: var(--text); }
+  .explanation-content code {
+    background: var(--bg3); padding: 2px 7px; border-radius: 5px;
+    font-family: 'Courier New', monospace; font-size: 0.88em; color: var(--accent2);
+  }
+  .explanation-content pre {
+    background: var(--bg3); padding: 1rem; border-radius: 10px;
+    overflow-x: auto; margin: 0.75rem 0; border: 1px solid var(--border);
+  }
+  .explanation-content pre code { background: none; padding: 0; color: var(--text); }
+  .explanation-content strong { color: var(--accent2); font-weight: 600; }
+  .explanation-content ul, .explanation-content ol {
+    padding-left: 1.5rem; margin-bottom: 0.75rem;
+  }
+  .explanation-content li { margin-bottom: 0.4rem; }
+  .explanation-content blockquote {
+    border-left: 3px solid var(--accent); padding-left: 1rem;
+    color: var(--text2); margin: 0.75rem 0;
+  }
+
+  /* Key trick */
+  .key-trick-card {
+    background: linear-gradient(135deg, rgba(106,247,200,0.06), rgba(106,247,200,0.02));
+    border-color: rgba(106,247,200,0.2);
+  }
+  .key-trick-text { color: var(--text); font-size: 0.95rem; line-height: 1.6; }
+
+  /* Difficulty + related */
+  .meta-row {
+    display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+  }
+  .diff-badge {
+    padding: 5px 14px; border-radius: 20px; font-size: 0.8rem;
+    font-weight: 600; font-family: 'Syne', sans-serif;
+  }
+  .diff-easy { background: rgba(106,247,160,0.15); color: var(--green); border: 1px solid rgba(106,247,160,0.3); }
+  .diff-medium { background: rgba(247,224,106,0.15); color: var(--yellow); border: 1px solid rgba(247,224,106,0.3); }
+  .diff-hard { background: rgba(247,106,106,0.15); color: var(--red); border: 1px solid rgba(247,106,106,0.3); }
+  .related-chip {
+    padding: 5px 14px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 0.8rem; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .related-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== QUIZ ===== */
+  .quiz-question {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+  .quiz-q-text { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.9rem; line-height: 1.5; }
+  .quiz-q-num {
+    font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-option {
+    padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; font-size: 0.88rem;
+    transition: all 0.15s; text-align: left;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--glow); }
+  .quiz-option.correct { background: rgba(106,247,160,0.1); border-color: var(--green); color: var(--green); }
+  .quiz-option.wrong { background: rgba(247,106,106,0.1); border-color: var(--red); color: var(--red); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-explanation {
+    margin-top: 0.75rem; padding: 10px 14px;
+    background: rgba(124,106,247,0.08); border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 8px; font-size: 0.85rem; color: var(--text2); line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Score */
+  .score-banner {
+    text-align: center; padding: 2rem;
+    background: linear-gradient(135deg, var(--card), var(--bg3));
+    border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1rem;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .score-label { color: var(--text2); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* ===== CHAT ===== */
+  .chat-window {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 14px; height: 380px; overflow-y: auto;
+    padding: 1.25rem; margin-bottom: 1rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .chat-msg {
+    max-width: 75%; padding: 10px 14px; border-radius: 12px;
+    font-size: 0.88rem; line-height: 1.5; animation: fadeIn 0.25s ease;
+  }
+  .chat-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--accent), #9b8bff);
+    color: white; border-bottom-right-radius: 4px;
+  }
+  .chat-msg.ai {
+    align-self: flex-start;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); border-bottom-left-radius: 4px;
+  }
+  .chat-msg.ai .msg-label {
+    font-size: 0.7rem; font-weight: 600; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem;
+  }
+  .chat-input-row { display: flex; gap: 0.6rem; }
+  .chat-input {
+    flex: 1; padding: 12px 16px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .btn-send {
+    background: var(--accent); color: white; border: none;
+    padding: 0 18px; border-radius: 12px; cursor: pointer;
+    font-size: 1.1rem; transition: all 0.2s;
+  }
+  .btn-send:hover { background: #9b8bff; }
+  .btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chat-empty {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    color: var(--text2); font-size: 0.9rem; text-align: center;
+    flex-direction: column; gap: 0.5rem;
+  }
+  .chat-empty-icon { font-size: 2.5rem; opacity: 0.5; }
+
+  /* ===== ROADMAP ===== */
+  .roadmap-step {
+    display: flex; gap: 1rem; align-items: flex-start;
+    margin-bottom: 1rem; animation: fadeIn 0.3s ease;
+  }
+  .roadmap-step-num {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.9rem;
+    color: white; flex-shrink: 0;
+  }
+  .roadmap-step-content { flex: 1; }
+  .roadmap-step-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    margin-bottom: 0.3rem; color: var(--text);
+  }
+  .roadmap-step-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.5; margin-bottom: 0.4rem; }
+  .roadmap-step-time {
+    font-size: 0.75rem; color: var(--accent); font-weight: 600;
+    background: rgba(124,106,247,0.1); padding: 2px 10px; border-radius: 20px;
+    display: inline-block;
+  }
+  .roadmap-connector {
+    width: 2px; height: 20px; background: var(--border);
+    margin-left: 19px;
+  }
+
+  /* ===== LOADING ===== */
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem; padding: 3rem; color: var(--text2); font-size: 0.9rem;
+  }
+  .spinner {
+    width: 20px; height: 20px; border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--bg3); border-radius: 10px; height: 6px;
+    overflow: hidden; margin-bottom: 0.5rem;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    transition: width 0.4s ease;
+  }
+
+  /* ===== HERO (empty state) ===== */
+  .hero {
+    text-align: center; padding: 3rem 1rem;
+    animation: fadeIn 0.5s ease;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.5rem;
+    line-height: 1.1; margin-bottom: 0.75rem;
+  }
+  .hero-title .grad {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub { color: var(--text2); font-size: 1rem; line-height: 1.6; max-width: 520px; margin: 0 auto 2rem; }
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem; max-width: 700px; margin: 0 auto;
+  }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem; text-align: left;
+    transition: border-color 0.2s;
+  }
+  .feature-card:hover { border-color: var(--accent); }
+  .feature-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .feature-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.3rem; }
+  .feature-desc { font-size: 0.78rem; color: var(--text2); line-height: 1.4; }
+
+  /* Buttons row */
+  .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .btn-secondary {
+    padding: 9px 18px; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    padding: 9px 18px; background: rgba(247,106,106,0.1); border: 1px solid rgba(247,106,106,0.3);
+    color: var(--red); border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; transition: all 0.15s;
+  }
+  .btn-danger:hover { background: rgba(247,106,106,0.2); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--card); border: 1px solid var(--accent);
+    color: var(--text); padding: 12px 20px; border-radius: 12px;
+    font-size: 0.85rem; z-index: 999; animation: slideUp 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .app-container { padding: 1.25rem 1rem; }
+    .search-row { flex-direction: column; }
+    .hero-title { font-size: 1.8rem; }
+    .chat-msg { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    🎓 VidyaAI <span class="logo-dot">.</span>
+    <span class="logo-badge">AMD Slingshot</span>
+  </div>
+  <div class="header-right">
+    <select class="lang-select" id="langSelect">
+      <option value="english">🌐 English</option>
+      <option value="tamil">🇮🇳 தமிழ்</option>
+      <option value="hindi">🇮🇳 हिन्दी</option>
+      <option value="telugu">🇮🇳 తెలుగు</option>
+      <option value="kannada">🇮🇳 ಕನ್ನಡ</option>
+      <option value="malayalam">🇮🇳 മലയാളം</option>
+      <option value="bengali">🇮🇳 বাংলা</option>
+      <option value="marathi">🇮🇳 मराठी</option>
+    </select>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" data-tab="learn" onclick="switchTab('learn')">📖 Learn</div>
+  <div class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🧠 Quiz</div>
+  <div class="nav-tab" data-tab="chat" onclick="switchTab('chat')">💬 Ask AI</div>
+  <div class="nav-tab" data-tab="roadmap" onclick="switchTab('roadmap')">🗺️ Roadmap</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="app-container">
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-label">What do you want to learn?</div>
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <input type="text" class="search-input" id="topicInput"
+          placeholder="e.g. Recursion, Black holes, Photosynthesis, World War 2..."
+          onkeydown="if(event.key==='Enter') handleAction()">
+      </div>
+      <select class="level-select" id="levelSelect">
+        <option value="beginner">🌱 Beginner</option>
+        <option value="intermediate">🔥 Intermediate</option>
+        <option value="advanced">⚡ Advanced</option>
+      </select>
+      <button class="btn-primary" onclick="handleAction()" id="mainBtn">
+        <span id="mainBtnIcon">✨</span>
+        <span id="mainBtnText">Explain</span>
+      </button>
+    </div>
+    <div class="quick-topics" id="quickTopics">
+      <span class="quick-chip" onclick="quickLearn('Recursion in programming')">🔄 Recursion</span>
+      <span class="quick-chip" onclick="quickLearn('How does a CPU work')">💻 CPU</span>
+      <span class="quick-chip" onclick="quickLearn('Machine Learning basics')">🤖 Machine Learning</span>
+      <span class="quick-chip" onclick="quickLearn('Photosynthesis')">🌿 Photosynthesis</span>
+      <span class="quick-chip" onclick="quickLearn('Quantum entanglement')">⚛️ Quantum physics</span>
+      <span class="quick-chip" onclick="quickLearn('French Revolution')">⚔️ French Revolution</span>
+      <span class="quick-chip" onclick="quickLearn('Calculus derivatives')">📐 Calculus</span>
+      <span class="quick-chip" onclick="quickLearn('DNA and Genetics')">🧬 DNA</span>
+    </div>
+  </div>
+
+  <!-- ===================== LEARN TAB ===================== -->
+  <div id="tab-learn">
+    <div id="learnContent">
+      <!-- Hero state -->
+      <div class="hero" id="learnHero">
+        <div class="hero-title">
+          Learn <span class="grad">Anything</span><br>in Your Language
+        </div>
+        <div class="hero-sub">
+          Type any topic above and get instant, clear explanations with real-life analogies, examples, and quizzes — in 8 Indian languages.
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <div class="feature-name">Real Analogies</div>
+            <div class="feature-desc">Complex topics explained through everyday examples you already know</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <div class="feature-name">8 Languages</div>
+            <div class="feature-desc">Learn in Tamil, Hindi, Telugu, Kannada, Malayalam & more</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-name">Smart Quizzes</div>
+            <div class="feature-desc">Test your understanding with AI-generated questions</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <div class="feature-name">Ask Anything</div>
+            <div class="feature-desc">Chat with AI tutor for follow-up questions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ TAB ===================== -->
+  <div id="tab-quiz" style="display:none">
+    <div id="quizContent">
+      <div class="hero">
+        <div class="hero-title" style="font-size:1.8rem">Test Your Knowledge</div>
+        <div class="hero-sub">First learn a topic, then click <strong>Take Quiz</strong> — or enter a topic and click Generate Quiz!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CHAT TAB ===================== -->
+  <div id="tab-chat" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,106,247,0.15); color:var(--accent)">💬</div>
+        <div>
+          <div class="card-title" style="color:var(--accent)">Ask Your AI Tutor</div>
+          <div style="font-size:0.8rem; color:var(--text2)" id="chatTopicLabel">Learn a topic first, or ask anything!</div>
+        </div>
+      </div>
+      <div class="chat-window" id="chatWindow">
+        <div class="chat-empty">
+          <div class="chat-empty-icon">🤖</div>
+          <div>Hi! I'm your AI tutor.<br>Ask me anything about your topic!</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput"
+          placeholder="Ask a question..." 
+          onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="btn-send" onclick="sendChat()" id="sendBtn">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ROADMAP TAB ===================== -->
+  <div id="tab-roadmap" style="display:none">
+    <div id="roadmapContent">
+      <div class="hero">
+        <div class="hero-title" style="font-size:1.8rem">Your Learning Path</div>
+        <div class="hero-sub">Enter a topic and get a personalized step-by-step learning roadmap.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = '';
+let currentTopic = '';
+let currentLevel = 'beginner';
+let currentLang = 'english';
+let chatHistory = [];
+let currentTab = 'learn';
+let quizData = [];
+let quizAnswers = {};
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  ['learn','quiz','chat','roadmap'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+  });
+  currentTab = tab;
+  
+  // Update button label
+  const labels = { learn: 'Explain', quiz: 'Generate Quiz', chat: 'Set Topic', roadmap: 'Show Roadmap' };
+  const icons = { learn: '✨', quiz: '🧠', chat: '💬', roadmap: '🗺️' };
+  document.getElementById('mainBtnText').textContent = labels[tab];
+  document.getElementById('mainBtnIcon').textContent = icons[tab];
+}
+
+function handleAction() {
+  const topic = document.getElementById('topicInput').value.trim();
+  const level = document.getElementById('levelSelect').value;
+  const lang = document.getElementById('langSelect').value;
+  if (!topic) { showToast('Please enter a topic first!'); return; }
+  currentTopic = topic;
+  currentLevel = level;
+  currentLang = lang;
+  
+  if (currentTab === 'learn') learnTopic();
+  else if (currentTab === 'quiz') generateQuiz();
+  else if (currentTab === 'chat') { setChatTopic(); switchTab('chat'); }
+  else if (currentTab === 'roadmap') generateRoadmap();
+}
+
+function quickLearn(topic) {
+  document.getElementById('topicInput').value = topic;
+  switchTab('learn');
+  currentTopic = topic;
+  currentLevel = document.getElementById('levelSelect').value;
+  currentLang = document.getElementById('langSelect').value;
+  learnTopic();
+}
+
+// ===== LEARN =====
+async function learnTopic() {
+  const container = document.getElementById('learnContent');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Generating explanation...</div>';
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/explain`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ topic: currentTopic, level: currentLevel, language: currentLang })
+    });
+    const data = await res.json();
+    renderLearn(data);
+  } catch(e) {
+    container.innerHTML = `<div class="card" style="color:var(--red)">⚠️ Error: ${e.message}. Make sure the backend is running!</div>`;
+  }
+}
+
+function renderLearn(data) {
+  const container = document.getElementById('learnContent');
+  
+  let diff = data.difficulty_rating || 'Medium';
+  let diffClass = diff === 'Easy' ? 'diff-easy' : diff === 'Hard' ? 'diff-hard' : 'diff-medium';
+  
+  let relatedHtml = (data.related_topics || []).map(t =>
+    `<span class="related-chip" onclick="quickLearn('${t}')">${t}</span>`
+  ).join('');
+  
+  const explanationHtml = data.explanation ? marked.parse(data.explanation) : '';
+  
+  container.innerHTML = `
+    <div class="meta-row">
+      <span class="diff-badge ${diffClass}">⚡ ${diff}</span>
+      ${relatedHtml}
+    </div>
+
+    ${data.analogy ? `
+    <div class="card analogy-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(247,162,106,0.15); color:var(--accent2)">💡</div>
+        <div class="card-title" style="color:var(--accent2)">Think of it this way...</div>
+      </div>
+      <div class="analogy-text">${data.analogy}</div>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,106,247,0.15); color:var(--accent)">📖</div>
+        <div class="card-title" style="color:var(--accent)">${currentTopic}</div>
+      </div>
+      <div class="explanation-content">${explanationHtml}</div>
+    </div>
+
+    ${data.key_trick ? `
+    <div class="card key-trick-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(106,247,200,0.15); color:var(--accent3)">🔑</div>
+        <div class="card-title" style="color:var(--accent3)">Key Trick to Remember</div>
+      </div>
+      <div class="key-trick-text">${data.key_trick}</div>
+    </div>` : ''}
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="switchTabAndAction('quiz')">🧠 Take Quiz</button>
+      <button class="btn-secondary" onclick="switchTabAndAction('chat')">💬 Ask Questions</button>
+      <button class="btn-secondary" onclick="switchTabAndAction('roadmap')">🗺️ View Roadmap</button>
+    </div>
+  `;
+  
+  document.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+  
+  // Update chat topic
+  document.getElementById('chatTopicLabel').textContent = `Topic: ${currentTopic}`;
+  chatHistory = [];
+}
+
+function switchTabAndAction(tab) {
+  switchTab(tab);
+  if (tab === 'quiz') generateQuiz();
+  else if (tab === 'roadmap') generateRoadmap();
+  else if (tab === 'chat') setChatTopic();
+}
+
+// ===== QUIZ =====
+async function generateQuiz() {
+  const topic = currentTopic || document.getElementById('topicInput').value.trim();
+  if (!topic) { showToast('Enter a topic first!'); return; }
+  currentTopic = topic;
+  const container = document.getElementById('quizContent');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Generating quiz questions...</div>';
+  quizData = [];
+  quizAnswers = {};
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/quiz`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ topic: currentTopic, level: currentLevel, language: currentLang })
+    });
+    const data = await res.json();
+    quizData = data.questions || [];
+    renderQuiz();
+  } catch(e) {
+    container.innerHTML = `<div class="card" style="color:var(--red)">⚠️ Error: ${e.message}</div>`;
+  }
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizContent');
+  if (!quizData.length) {
+    container.innerHTML = '<div class="card">No questions generated. Try again.</div>';
+    return;
+  }
+  
+  const answered = Object.keys(quizAnswers).length;
+  const progressPct = (answered / quizData.length) * 100;
+  
+  let qHtml = quizData.map((q, i) => {
+    const answered = quizAnswers[i] !== undefined;
+    return `
+    <div class="quiz-question">
+      <div class="quiz-q-num">Question ${i+1} of ${quizData.length}</div>
+      <div class="quiz-q-text">${q.question}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt, j) => {
+          const letter = opt[0];
+          let cls = '';
+          if (answered) {
+            if (letter === q.correct) cls = 'correct';
+            else if (letter === quizAnswers[i]) cls = 'wrong';
+          }
+          return `<button class="quiz-option ${cls}" 
+            ${answered ? 'disabled' : ''} 
+            onclick="answerQuiz(${i}, '${letter}')">
+            ${answered && letter === q.correct ? '✓ ' : answered && letter === quizAnswers[i] ? '✗ ' : ''}${opt}
+          </button>`;
+        }).join('')}
+      </div>
+      ${answered ? `<div class="quiz-explanation">💡 ${q.explanation}</div>` : ''}
+    </div>`;
+  }).join('');
+  
+  const allDone = answered === quizData.length;
+  let score = 0;
+  if (allDone) {
+    quizData.forEach((q, i) => { if (quizAnswers[i] === q.correct) score++; });
+  }
+  
+  container.innerHTML = `
+    <div style="margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text2);margin-bottom:6px">
+        <span>📝 ${currentTopic} Quiz</span>
+        <span>${answered}/${quizData.length} answered</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progressPct}%"></div></div>
+    </div>
+    ${allDone ? `
+    <div class="score-banner">
+      <div class="score-num">${score}/${quizData.length}</div>
+      <div class="score-label">${score === quizData.length ? '🎉 Perfect Score!' : score >= quizData.length*0.6 ? '👏 Well done!' : '📚 Keep practicing!'}</div>
+    </div>` : ''}
+    ${qHtml}
+    <div class="btn-row" style="margin-top:1rem">
+      <button class="btn-secondary" onclick="generateQuiz()">🔄 New Quiz</button>
+      <button class="btn-secondary" onclick="switchTabAndAction('chat')">💬 Ask about answers</button>
+    </div>
+  `;
+}
+
+function answerQuiz(qi, letter) {
+  quizAnswers[qi] = letter;
+  renderQuiz();
+}
+
+// ===== CHAT =====
+function setChatTopic() {
+  const topic = currentTopic || document.getElementById('topicInput').value.trim();
+  if (topic) {
+    currentTopic = topic;
+    document.getElementById('chatTopicLabel').textContent = `Topic: ${currentTopic}`;
+    const win = document.getElementById('chatWindow');
+    win.innerHTML = `
+      <div class="chat-msg ai">
+        <div class="msg-label">VidyaAI Tutor</div>
+        Hi! I'm ready to help you understand <strong>${currentTopic}</strong>. 
+        Ask me anything — a doubt, a "why", or "explain it differently"!
+      </div>`;
+  }
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  
+  const win = document.getElementById('chatWindow');
+  
+  // Remove empty state
+  if (win.querySelector('.chat-empty')) win.innerHTML = '';
+  
+  // Add user message
+  win.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  win.scrollTop = win.scrollHeight;
+  
+  document.getElementById('sendBtn').disabled = true;
+  win.innerHTML += `<div class="chat-msg ai" id="typingMsg"><div class="msg-label">VidyaAI Tutor</div><div class="spinner" style="width:16px;height:16px;border-width:2px"></div></div>`;
+  win.scrollTop = win.scrollHeight;
+  
+  chatHistory.push({role: 'user', content: msg});
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/chat`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        message: msg,
+        topic: currentTopic,
+        history: chatHistory.slice(-10),
+        language: currentLang
+      })
+    });
+    const data = await res.json();
+    const reply = data.response;
+    chatHistory.push({role: 'assistant', content: reply});
+    
+    document.getElementById('typingMsg').innerHTML = `<div class="msg-label">VidyaAI Tutor</div>${reply}`;
+  } catch(e) {
+    document.getElementById('typingMsg').innerHTML = `<div class="msg-label">VidyaAI Tutor</div>⚠️ Error connecting to server.`;
+  }
+  
+  document.getElementById('sendBtn').disabled = false;
+  win.scrollTop = win.scrollHeight;
+}
+
+// ===== ROADMAP =====
+async function generateRoadmap() {
+  const topic = currentTopic || document.getElementById('topicInput').value.trim();
+  if (!topic) { showToast('Enter a topic first!'); return; }
+  currentTopic = topic;
+  const container = document.getElementById('roadmapContent');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Building your learning roadmap...</div>';
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/roadmap`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ topic: currentTopic, level: currentLevel })
+    });
+    const data = await res.json();
+    renderRoadmap(data);
+  } catch(e) {
+    container.innerHTML = `<div class="card" style="color:var(--red)">⚠️ Error: ${e.message}</div>`;
+  }
+}
+
+function renderRoadmap(data) {
+  const container = document.getElementById('roadmapContent');
+  
+  let prereqHtml = (data.prerequisites || []).map(p =>
+    `<span class="related-chip">${p}</span>`
+  ).join('');
+  
+  let stepsHtml = (data.steps || []).map((s, i) => `
+    ${i > 0 ? '<div class="roadmap-connector"></div>' : ''}
+    <div class="roadmap-step">
+      <div class="roadmap-step-num">${s.step || i+1}</div>
+      <div class="roadmap-step-content">
+        <div class="roadmap-step-title">${s.title}</div>
+        <div class="roadmap-step-desc">${s.description}</div>
+        <div class="roadmap-step-time">⏱ ${s.duration}</div>
+      </div>
+    </div>
+  `).join('');
+  
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(106,247,200,0.15); color:var(--accent3)">🗺️</div>
+        <div>
+          <div class="card-title" style="color:var(--accent3)">Learning Roadmap: ${currentTopic}</div>
+          <div style="font-size:0.8rem;color:var(--text2)">Total time: ${data.total_time || 'N/A'}</div>
+        </div>
+      </div>
+      ${prereqHtml ? `<div style="margin-bottom:1rem"><div style="font-size:0.75rem;color:var(--text2);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.08em">Prerequisites</div><div class="meta-row">${prereqHtml}</div></div>` : ''}
+      ${stepsHtml}
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="quickLearn('${currentTopic}')">📖 Start Learning</button>
+      <button class="btn-secondary" onclick="switchTabAndAction('quiz')">🧠 Take Quiz</button>
+    </div>
+  `;
+}
+
+// ===== UTILS =====
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>
